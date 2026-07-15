@@ -3,13 +3,14 @@
 // Reads recipes/*.md, writes static HTML (incl. JSON-LD) into dist/.
 // ESM, Node builtins only — no npm dependencies.
 
-import { readdir, readFile, writeFile, mkdir, rm } from "node:fs/promises";
+import { readdir, readFile, writeFile, mkdir, rm, cp, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const RECIPES_DIR = path.join(ROOT, "recipes");
+const ADMIN_DIR = path.join(ROOT, "admin");
 const DIST_DIR = path.join(ROOT, "dist");
 
 const SITE_TITLE = "Rezepte";
@@ -284,6 +285,18 @@ const PAGE_STYLE = `
 
   .brand span { color: var(--brand); }
 
+  .admin-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--chip-ink);
+    background: var(--chip-bg);
+    border-radius: 999px;
+    padding: 6px 14px;
+    white-space: nowrap;
+  }
+  .admin-link:hover { color: var(--accent); }
+
   .tagline {
     margin: 4px 0 0;
     color: var(--ink-soft);
@@ -503,7 +516,7 @@ function bringButtonHtml() {
       </script>`;
 }
 
-function pageShell({ title, description, bodyPath, jsonLd, content }) {
+function pageShell({ title, description, bodyPath, adminPath, jsonLd, content }) {
   const jsonLdBlock = jsonLd
     ? `<script type="application/ld+json">\n${jsonLdSafe(jsonLd)}\n    </script>`
     : "";
@@ -521,6 +534,7 @@ function pageShell({ title, description, bodyPath, jsonLd, content }) {
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="${bodyPath}">${SITE_TITLE.slice(0, -1)}<span>${SITE_TITLE.slice(-1)}</span></a>
+      <a class="admin-link" href="${adminPath}">+ Neues Rezept</a>
     </div>
   </header>
   <div class="wrap">
@@ -609,6 +623,7 @@ function renderRecipePage(recipe) {
     title: `${recipe.title} · ${SITE_TITLE}`,
     description: recipe.description || recipe.title,
     bodyPath: "../index.html",
+    adminPath: "../admin/index.html",
     jsonLd,
     content,
   });
@@ -647,6 +662,7 @@ ${cards}
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     bodyPath: "./index.html",
+    adminPath: "./admin/index.html",
     jsonLd: null,
     content,
   });
@@ -665,6 +681,11 @@ async function build() {
   }
 
   await writeFile(path.join(DIST_DIR, "index.html"), renderIndexPage(recipes), "utf8");
+
+  const adminExists = await access(ADMIN_DIR).then(() => true).catch(() => false);
+  if (adminExists) {
+    await cp(ADMIN_DIR, path.join(DIST_DIR, "admin"), { recursive: true });
+  }
 
   console.log(`Built ${recipes.length} recipe page(s) into ${path.relative(ROOT, DIST_DIR)}/`);
 }

@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rezept hinzufügen · Rezepte</title>
+<meta name="robots" content="noindex" />
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: #10201c;
+    --ink-soft: #46564f;
+    --bg: #f4f7f3;
+    --surface: #ffffff;
+    --border: #dbe4dc;
+    --brand: #0f6d4c;
+    --brand-dark: #0a4d36;
+    --accent: #ff5a36;
+    --accent-dark: #d6431f;
+    --accent-contrast: #fffaf6;
+    --chip-bg: #e7f1e9;
+    --chip-ink: #0f6d4c;
+    --danger: #c62828;
+    --danger-bg: #fdecea;
+    --ok: #0f6d4c;
+    --ok-bg: #e7f1e9;
+    --radius: 16px;
+    --shadow: 0 8px 24px rgba(16, 32, 28, 0.08);
+    --font-heading: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #eef3ee;
+      --ink-soft: #b6c4bc;
+      --bg: #0f1613;
+      --surface: #16201b;
+      --border: #263630;
+      --brand: #4fd399;
+      --brand-dark: #2fa877;
+      --accent: #ff7a52;
+      --accent-dark: #ff5a36;
+      --accent-contrast: #1a0d08;
+      --chip-bg: #1d2b24;
+      --chip-ink: #7fe0b3;
+      --danger: #ff8a80;
+      --danger-bg: #2a1512;
+      --ok: #4fd399;
+      --ok-bg: #14261e;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    font-size: 16px;
+  }
+  header.site-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  header.site-header .wrap { padding: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .brand { font-family: var(--font-heading); font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--ink); }
+  .brand span { color: var(--brand); }
+  .back-link { font-size: 0.9rem; text-decoration: none; color: var(--ink-soft); }
+  .back-link:hover { color: var(--brand-dark); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 24px 20px 64px; }
+  h1 { font-family: var(--font-heading); font-size: 1.6rem; margin: 0 0 6px; }
+  h2 { font-family: var(--font-heading); font-size: 1.05rem; margin: 0 0 12px; }
+  p.lead { color: var(--ink-soft); margin: 0 0 24px; }
+  details.help { margin: 0 0 24px; color: var(--ink-soft); font-size: 0.9rem; }
+  details.help summary { cursor: pointer; color: var(--brand-dark); font-weight: 600; }
+  @media (prefers-color-scheme: dark) { details.help summary { color: var(--brand); } }
+  details.help ol { padding-left: 20px; }
+  section.block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  label .hint { font-weight: 400; color: var(--ink-soft); }
+  input[type="text"], input[type="number"], input[type="password"], input[type="url"], textarea, select {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  textarea { resize: vertical; min-height: 90px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; }
+  textarea#ingredients, textarea#instructions { min-height: 160px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  button {
+    font: inherit;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 18px;
+    cursor: pointer;
+  }
+  button.primary { background: var(--accent); color: var(--accent-contrast); width: 100%; margin-top: 18px; font-size: 1.02rem; }
+  button.primary:hover { background: var(--accent-dark); }
+  button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  button.secondary { background: var(--chip-bg); color: var(--chip-ink); }
+  button.ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--border); }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .status { border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; margin-top: 14px; display: none; }
+  .status.show { display: block; }
+  .status.ok { background: var(--ok-bg); color: var(--ok); }
+  .status.err { background: var(--danger-bg); color: var(--danger); }
+  .status.pending { background: var(--chip-bg); color: var(--ink-soft); }
+  .status a { color: inherit; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chips button { background: var(--chip-bg); color: var(--chip-ink); font-family: var(--font-body); font-weight: 600; font-size: 0.82rem; padding: 6px 12px; border-radius: 999px; }
+  .slug-preview { color: var(--ink-soft); font-size: 0.82rem; margin-top: 4px; }
+  footer.site-footer { text-align: center; color: var(--ink-soft); font-size: 0.85rem; padding: 20px; }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Rezept<span>e</span></a>
+      <a class="back-link" href="../index.html">&larr; Alle Rezepte</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <h1>Rezept hinzufügen</h1>
+    <p class="lead">Formular ausfüllen, Zutaten und Schritte einfach reinpasten, speichern. Die Seite schreibt die Datei direkt über die GitHub-API ins Repo — die GitHub Action baut danach automatisch neu.</p>
+
+    <details class="help">
+      <summary>Einmalige Einrichtung (GitHub-Zugang)</summary>
+      <ol>
+        <li>Auf GitHub: <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</strong>.</li>
+        <li><strong>Repository access</strong>: "Only select repositories" → dieses Repo auswählen.</li>
+        <li><strong>Permissions</strong>: "Contents" → <strong>Read and write</strong>. Sonst nichts nötig.</li>
+        <li>Token erzeugen, unten einfügen und "Verbindung speichern" klicken.</li>
+      </ol>
+      <p>Der Token wird nur lokal in deinem Browser gespeichert (<code>localStorage</code>) und ausschließlich direkt an <code>api.github.com</code> geschickt — nirgendwo sonst hin.</p>
+    </details>
+
+    <section class="block">
+      <h2>GitHub-Verbindung</h2>
+      <div class="row2">
+        <div>
+          <label for="owner">Owner</label>
+          <input type="text" id="owner" placeholder="z. B. hamsterbacke23" />
+        </div>
+        <div>
+          <label for="repo">Repo</label>
+          <input type="text" id="repo" placeholder="z. B. bringquick" />
+        </div>
+        <div>
+          <label for="branch">Branch</label>
+          <input type="text" id="branch" placeholder="main" />
+        </div>
+      </div>
+      <label for="token">Personal Access Token</label>
+      <input type="password" id="token" placeholder="github_pat_..." autocomplete="off" />
+      <div class="btn-row">
+        <button class="secondary" id="save-config">Verbindung speichern</button>
+        <button class="ghost" id="test-config">Verbindung testen</button>
+        <button class="ghost" id="clear-config">Token löschen</button>
+      </div>
+      <div class="status" id="config-status"></div>
+    </section>
+
+    <section class="block">
+      <h2>Bestehendes Rezept bearbeiten</h2>
+      <div class="btn-row">
+        <button class="secondary" id="load-list">Rezeptliste laden</button>
+      </div>
+      <div class="chips" id="recipe-chips"></div>
+      <div class="status" id="list-status"></div>
+    </section>
+
+    <section class="block">
+      <h2>Rezept</h2>
+      <form id="recipe-form">
+        <label for="title">Titel</label>
+        <input type="text" id="title" required />
+        <div class="slug-preview">URL-Kürzel (Slug): <code id="slug-preview">–</code>
+          <label for="slug" style="display:inline"><span class="hint">(bei Bedarf anpassen)</span></label>
+        </div>
+        <input type="text" id="slug" placeholder="wird automatisch aus dem Titel erzeugt" />
+
+        <label for="description">Beschreibung</label>
+        <textarea id="description" style="min-height:60px"></textarea>
+
+        <div class="row2">
+          <div>
+            <label for="servings">Portionen</label>
+            <input type="number" id="servings" min="1" />
+          </div>
+          <div>
+            <label for="prep">Vorbereitung (Min.)</label>
+            <input type="number" id="prep" min="0" />
+          </div>
+          <div>
+            <label for="cook">Kochzeit (Min.)</label>
+            <input type="number" id="cook" min="0" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="category">Kategorie</label>
+            <input type="text" id="category" placeholder="z. B. Hauptgericht" />
+          </div>
+          <div>
+            <label for="cuisine">Küche</label>
+            <input type="text" id="cuisine" placeholder="z. B. Griechisch" />
+          </div>
+        </div>
+
+        <label for="image">Bild-URL <span class="hint">(optional)</span></label>
+        <input type="url" id="image" placeholder="https://…" />
+
+        <label for="ingredients">Zutaten <span class="hint">— einfach reinpasten, eine Zeile pro Zutat</span></label>
+        <textarea id="ingredients" required placeholder="600 g Schweinenacken
+2 Zwiebeln
+3 Knoblauchzehen
+…"></textarea>
+
+        <label for="instructions">Zubereitung <span class="hint">— einfach reinpasten, ein Schritt pro Zeile</span></label>
+        <textarea id="instructions" required placeholder="Fleisch marinieren…
+Gemüse anbraten…
+…"></textarea>
+
+        <label for="notes">Notizen <span class="hint">(optional)</span></label>
+        <textarea id="notes" style="min-height:60px"></textarea>
+
+        <button type="submit" class="primary" id="submit-btn">Speichern</button>
+        <div class="btn-row">
+          <button type="button" class="ghost" id="reset-form">Formular leeren</button>
+        </div>
+      </form>
+      <div class="status" id="save-status"></div>
+    </section>
+  </div>
+
+  <footer class="site-footer">Nur für dich sichtbar bedienbar — die Seite selbst ist öffentlich, aber ohne Token kann niemand speichern.</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const LS_KEY = "rezepte-admin-config-v1";
+
+  const $ = (id) => document.getElementById(id);
+  const fields = ["owner", "repo", "branch", "token"];
+  const recipeFields = ["title", "slug", "description", "servings", "prep", "cook", "category", "cuisine", "image", "ingredients", "instructions", "notes"];
+
+  function loadConfig() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch { return {}; }
+  }
+  function currentConfig() {
+    const cfg = {};
+    fields.forEach((f) => (cfg[f] = $(f).value.trim()));
+    if (!cfg.branch) cfg.branch = "main";
+    return cfg;
+  }
+  function persistConfig() {
+    const cfg = currentConfig();
+    localStorage.setItem(LS_KEY, JSON.stringify(cfg));
+    return cfg;
+  }
+  function fillConfig(cfg) {
+    fields.forEach((f) => { if (cfg[f] !== undefined) $(f).value = cfg[f]; });
+  }
+
+  function showStatus(el, kind, html) {
+    el.className = "status show " + kind;
+    el.innerHTML = html;
+  }
+  function hideStatus(el) {
+    el.className = "status";
+    el.innerHTML = "";
+  }
+
+  function slugify(s) {
+    return (s || "")
+      .toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function utf8ToBase64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+  function base64ToUtf8(str) {
+    return decodeURIComponent(escape(atob(str.replace(/\n/g, ""))));
+  }
+
+  function buildMarkdown(f) {
+    const lines = [];
+    lines.push(`Title: ${f.title}`);
+    lines.push(`Description: ${f.description || ""}`);
+    lines.push(`Servings: ${f.servings || ""}`);
+    lines.push(`Prep: ${f.prep || ""}`);
+    lines.push(`Cook: ${f.cook || ""}`);
+    lines.push(`Category: ${f.category || ""}`);
+    lines.push(`Cuisine: ${f.cuisine || ""}`);
+    lines.push(`Image: ${f.image || ""}`);
+    lines.push("");
+    lines.push("## Zutaten");
+    f.ingredients.split("\n").map((l) => l.trim()).filter(Boolean).forEach((l) => lines.push(l));
+    lines.push("");
+    lines.push("## Zubereitung");
+    f.instructions.split("\n").map((l) => l.trim()).filter(Boolean).forEach((l) => lines.push(l));
+    if (f.notes && f.notes.trim()) {
+      lines.push("");
+      lines.push("## Notizen");
+      lines.push(f.notes.trim());
+    }
+    return lines.join("\n") + "\n";
+  }
+
+  const SECTION_ALIASES = {
+    zutaten: "ingredients", ingredients: "ingredients",
+    zubereitung: "instructions", anleitung: "instructions", schritte: "instructions", instructions: "instructions",
+    notizen: "notes", notes: "notes", hinweise: "notes",
+  };
+
+  function parseMarkdown(raw) {
+    const lines = raw.replace(/\r\n/g, "\n").split("\n");
+    const meta = {};
+    const lists = { ingredients: [], instructions: [] };
+    const notes = [];
+    let section = "meta";
+    for (const rawLine of lines) {
+      const trimmed = rawLine.trim();
+      const h = trimmed.match(/^#{1,3}\s*(.+?)\s*$/);
+      if (h) {
+        const alias = SECTION_ALIASES[h[1].toLowerCase()];
+        if (alias) { section = alias; continue; }
+      }
+      if (section === "meta") {
+        if (!trimmed) continue;
+        const kv = trimmed.match(/^([A-Za-zÄÖÜäöü]+)\s*:\s*(.*)$/);
+        if (kv) meta[kv[1].toLowerCase()] = kv[2].trim();
+        continue;
+      }
+      if (section === "notes") { notes.push(trimmed); continue; }
+      const cleaned = trimmed.replace(/^[-*•]\s+/, "").replace(/^\d+[.)]\s+/, "").trim();
+      if (cleaned) lists[section].push(cleaned);
+    }
+    return {
+      title: meta.title || "",
+      description: meta.description || "",
+      servings: meta.servings || "",
+      prep: meta.prep || "",
+      cook: meta.cook || "",
+      category: meta.category || "",
+      cuisine: meta.cuisine || "",
+      image: meta.image || "",
+      ingredients: lists.ingredients.join("\n"),
+      instructions: lists.instructions.join("\n"),
+      notes: notes.filter(Boolean).join(" "),
+    };
+  }
+
+  async function ghApi(cfg, path, opts) {
+    opts = opts || {};
+    const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/${path}`, {
+      method: opts.method || "GET",
+      headers: Object.assign(
+        {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json",
+        },
+        opts.body ? { "Content-Type": "application/json" } : {}
+      ),
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    return res;
+  }
+
+  async function getFile(cfg, slug) {
+    const res = await ghApi(cfg, `contents/recipes/${slug}.md?ref=${encodeURIComponent(cfg.branch)}`);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`GitHub-Fehler beim Laden (${res.status}): ${await res.text()}`);
+    return res.json();
+  }
+
+  async function saveFile(cfg, slug, content, message, sha) {
+    const body = { message, content: utf8ToBase64(content), branch: cfg.branch };
+    if (sha) body.sha = sha;
+    const res = await ghApi(cfg, `contents/recipes/${slug}.md`, { method: "PUT", body });
+    if (!res.ok) throw new Error(`GitHub-Fehler beim Speichern (${res.status}): ${await res.text()}`);
+    return res.json();
+  }
+
+  async function listRecipeSlugs(cfg) {
+    const res = await ghApi(cfg, `contents/recipes?ref=${encodeURIComponent(cfg.branch)}`);
+    if (!res.ok) throw new Error(`GitHub-Fehler (${res.status}): ${await res.text()}`);
+    const items = await res.json();
+    return items
+      .filter((i) => i.type === "file" && i.name.endsWith(".md") && !i.name.startsWith("_"))
+      .map((i) => i.name.replace(/\.md$/, ""))
+      .sort();
+  }
+
+  function readForm() {
+    const f = {};
+    recipeFields.forEach((id) => (f[id] = $(id).value));
+    return f;
+  }
+  function fillForm(f) {
+    recipeFields.forEach((id) => { if (f[id] !== undefined) $(id).value = f[id]; });
+    updateSlugPreview();
+  }
+  function clearForm() {
+    recipeFields.forEach((id) => ($(id).value = ""));
+    updateSlugPreview();
+  }
+
+  function updateSlugPreview() {
+    const manual = $("slug").value.trim();
+    const auto = slugify($("title").value);
+    $("slug-preview").textContent = manual || auto || "–";
+  }
+
+  function pagesUrlFor(slug) {
+    const path = window.location.pathname.replace(/admin\/?(?:index\.html)?$/, "");
+    return `${window.location.origin}${path}${slug}/`;
+  }
+
+  // --- wire up config section ---
+  fillConfig(loadConfig());
+  updateSlugPreview();
+
+  $("title").addEventListener("input", updateSlugPreview);
+  $("slug").addEventListener("input", updateSlugPreview);
+
+  $("save-config").addEventListener("click", () => {
+    persistConfig();
+    showStatus($("config-status"), "ok", "Gespeichert.");
+  });
+
+  $("clear-config").addEventListener("click", () => {
+    localStorage.removeItem(LS_KEY);
+    $("token").value = "";
+    showStatus($("config-status"), "ok", "Token gelöscht.");
+  });
+
+  $("test-config").addEventListener("click", async () => {
+    const cfg = persistConfig();
+    showStatus($("config-status"), "pending", "Teste Verbindung …");
+    try {
+      const res = await ghApi(cfg, "");
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      const data = await res.json();
+      showStatus($("config-status"), "ok", `Verbunden mit <strong>${data.full_name}</strong> (Standard-Branch: ${data.default_branch}).`);
+      if (!$("branch").value.trim()) { $("branch").value = data.default_branch; persistConfig(); }
+    } catch (err) {
+      showStatus($("config-status"), "err", `Verbindung fehlgeschlagen: ${err.message}`);
+    }
+  });
+
+  // --- existing recipes list ---
+  $("load-list").addEventListener("click", async () => {
+    const cfg = persistConfig();
+    const chipsEl = $("recipe-chips");
+    chipsEl.innerHTML = "";
+    showStatus($("list-status"), "pending", "Lade Rezeptliste …");
+    try {
+      const slugs = await listRecipeSlugs(cfg);
+      hideStatus($("list-status"));
+      if (slugs.length === 0) {
+        showStatus($("list-status"), "ok", "Noch keine Rezepte im Repo.");
+      }
+      slugs.forEach((slug) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = slug;
+        btn.addEventListener("click", () => loadRecipe(slug));
+        chipsEl.appendChild(btn);
+      });
+    } catch (err) {
+      showStatus($("list-status"), "err", err.message);
+    }
+  });
+
+  async function loadRecipe(slug) {
+    const cfg = persistConfig();
+    showStatus($("list-status"), "pending", `Lade "${slug}" …`);
+    try {
+      const file = await getFile(cfg, slug);
+      if (!file) throw new Error("Nicht gefunden.");
+      const md = base64ToUtf8(file.content);
+      const parsed = parseMarkdown(md);
+      parsed.slug = slug;
+      fillForm(parsed);
+      showStatus($("list-status"), "ok", `"${slug}" geladen — im Formular unten bearbeiten.`);
+      window.scrollTo({ top: $("recipe-form").offsetTop - 20, behavior: "smooth" });
+    } catch (err) {
+      showStatus($("list-status"), "err", err.message);
+    }
+  }
+
+  // --- form submit ---
+  $("reset-form").addEventListener("click", clearForm);
+
+  $("recipe-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cfg = persistConfig();
+    const statusEl = $("save-status");
+
+    if (!cfg.owner || !cfg.repo || !cfg.token) {
+      showStatus(statusEl, "err", "Bitte zuerst oben die GitHub-Verbindung ausfüllen und speichern.");
+      return;
+    }
+
+    const f = readForm();
+    const slug = (f.slug.trim() || slugify(f.title)).trim();
+    if (!f.title.trim()) { showStatus(statusEl, "err", "Titel fehlt."); return; }
+    if (!slug) { showStatus(statusEl, "err", "Slug konnte nicht ermittelt werden — bitte manuell setzen."); return; }
+    if (!f.ingredients.split("\n").some((l) => l.trim())) { showStatus(statusEl, "err", "Mindestens eine Zutat eintragen."); return; }
+    if (!f.instructions.split("\n").some((l) => l.trim())) { showStatus(statusEl, "err", "Mindestens einen Zubereitungsschritt eintragen."); return; }
+
+    $("submit-btn").disabled = true;
+    showStatus(statusEl, "pending", "Speichere …");
+
+    try {
+      const existing = await getFile(cfg, slug);
+      const content = buildMarkdown(f);
+      const message = existing ? `Update recipe: ${f.title}` : `Add recipe: ${f.title}`;
+      await saveFile(cfg, slug, content, message, existing ? existing.sha : undefined);
+      const url = pagesUrlFor(slug);
+      showStatus(
+        statusEl,
+        "ok",
+        `Gespeichert! Die GitHub Action baut die Seite neu — in ca. 1 Minute live unter <a href="${url}" target="_blank" rel="noopener">${url}</a>.`
+      );
+    } catch (err) {
+      showStatus(statusEl, "err", err.message);
+    } finally {
+      $("submit-btn").disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -40,6 +40,26 @@ Seite zeigt.
 
 ## Rezept hinzufügen
 
+### Variante A: über die "+ Neues Rezept"-Seite (kein Git nötig)
+
+Jede Seite hat oben rechts einen "+ Neues Rezept"-Link zu `/admin/`. Dort
+Titel, Zutaten (einfach reinpasten) und Zubereitung eintragen und
+speichern – das Formular schreibt die Datei direkt über die
+[GitHub-Contents-API](https://docs.github.com/en/rest/repos/contents) ins
+Repo, ganz ohne lokales Git. Die gleiche Seite dient auch zum Bearbeiten
+bestehender Rezepte ("Rezeptliste laden" → Rezept anklicken → Formular ist
+vorausgefüllt).
+
+Einmalige Einrichtung: auf `/admin/` unter "Einmalige Einrichtung" ein
+GitHub *Fine-grained Personal Access Token* mit Zugriff nur auf dieses
+Repo und Berechtigung **Contents: Read and write** erzeugen und im
+Formular hinterlegen. Der Token bleibt nur lokal im Browser
+(`localStorage`) und geht ausschließlich direkt an `api.github.com` – es
+gibt keinen Server dazwischen, der ihn sieht. Nach dem Speichern baut die
+GitHub Action automatisch neu; nach ca. einer Minute ist das Rezept live.
+
+### Variante B: Datei direkt bearbeiten
+
 1. `recipes/_template.md` kopieren nach `recipes/<slug>.md` (der Dateiname
    ohne `.md` wird die URL, z. B. `recipes/linsensuppe.md` → `/linsensuppe/`
    — also klein geschrieben, mit Bindestrichen statt Leerzeichen/Umlauten).
@@ -106,7 +126,8 @@ gestellt sein.
 ```
 recipes/*.md             Rezeptdaten (Quelle der Wahrheit)
 recipes/_template.md     Vorlage zum Kopieren für neue Rezepte
-scripts/build.mjs        Generiert dist/ aus recipes/*.md
+admin/index.html         "+ Neues Rezept"-Formular (schreibt via GitHub API)
+scripts/build.mjs        Generiert dist/ aus recipes/*.md (+ kopiert admin/)
 scripts/serve.mjs        Statischer Server für die lokale Vorschau
 .github/workflows/deploy.yml   CI/CD nach GitHub Pages
 ```
