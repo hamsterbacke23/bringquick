@@ -1,9 +1,10 @@
 # Rezepte
 
-Eine kleine, statische Rezept-Website. Jedes Rezept liegt als JSON-Datei im
-Repo, ein Build-Script generiert daraus statisches HTML, das per GitHub
-Actions auf GitHub Pages deployed wird. Jede Rezeptseite hat einen
-"Zu Bring! hinzufügen"-Button, mit dem sich die Zutaten mit einem Tap in die
+Eine kleine, statische Rezept-Website. Jedes Rezept liegt als einfache
+Text-/Markdown-Datei im Repo, ein Build-Script generiert daraus statisches
+HTML, das per GitHub Actions auf GitHub Pages deployed wird. Jede
+Rezeptseite hat einen "Zu Bring! hinzufügen"-Button, mit dem sich die
+Zutaten mit einem Tap in die
 [Bring!](https://www.getbring.com/)-Einkaufsliste importieren lassen.
 
 ## Wie der Bring-Import funktioniert
@@ -39,31 +40,46 @@ Seite zeigt.
 
 ## Rezept hinzufügen
 
-1. Neue Datei `recipes/<slug>.json` anlegen, z. B. `recipes/gyrospfanne.json`.
-2. Felder ausfüllen (siehe bestehendes Beispiel):
+1. `recipes/_template.md` kopieren nach `recipes/<slug>.md` (der Dateiname
+   ohne `.md` wird die URL, z. B. `recipes/linsensuppe.md` → `/linsensuppe/`
+   — also klein geschrieben, mit Bindestrichen statt Leerzeichen/Umlauten).
+2. Die Metadaten oben ausfüllen und die Zutaten- bzw. Zubereitungs-Zeilen
+   **direkt reinpasten** — eine Zutat/ein Schritt pro Zeile, egal ob mit
+   `-`/`•`-Bullets, `1.`-Nummerierung oder ganz ohne Formatierung kopiert
+   (wird beim Build automatisch bereinigt):
 
-   ```json
-   {
-     "slug": "mein-rezept",
-     "title": "Titel",
-     "description": "Kurzbeschreibung",
-     "servings": 4,
-     "prepMinutes": 15,
-     "cookMinutes": 25,
-     "category": "Hauptgericht",
-     "cuisine": "Italienisch",
-     "image": "",
-     "ingredients": ["..."],
-     "instructions": ["..."],
-     "notes": "optional"
-   }
    ```
+   Title: Linsensuppe
+   Description: Herzhafte Linsensuppe mit Suppengrün.
+   Servings: 4
+   Prep: 15
+   Cook: 35
+   Category: Suppe
+   Cuisine: Deutsch
+   Image:
+
+   ## Zutaten
+   250 g rote Linsen
+   1 Zwiebel, gewürfelt
+   2 Karotten, gewürfelt
+   1 L Gemüsebrühe
+   Salz, Pfeffer
+
+   ## Zubereitung
+   Zwiebel und Karotten andünsten.
+   Linsen und Brühe zugeben, 25 Minuten köcheln lassen.
+   Mit Salz und Pfeffer abschmecken.
+
+   ## Notizen
+   Schmeckt am nächsten Tag noch besser.
+   ```
+
+   `Servings`/`Prep`/`Cook` sind Zahlen (Minuten bei Prep/Cook). `Category`,
+   `Cuisine`, `Image` und der `## Notizen`-Block sind optional und können
+   leer bleiben bzw. weggelassen werden.
 
 3. Committen und auf `main` pushen. Der GitHub-Actions-Workflow baut die
    Seite automatisch neu und deployed sie auf GitHub Pages.
-
-`slug` bestimmt den URL-Pfad (`/<slug>/`) und sollte deshalb URL-sicher sein
-(Kleinbuchstaben, Bindestriche, keine Umlaute/Leerzeichen).
 
 ## Lokale Vorschau
 
@@ -88,8 +104,9 @@ gestellt sein.
 ## Struktur
 
 ```
-recipes/*.json          Rezeptdaten (Quelle der Wahrheit)
-scripts/build.mjs        Generiert dist/ aus recipes/*.json
+recipes/*.md             Rezeptdaten (Quelle der Wahrheit)
+recipes/_template.md     Vorlage zum Kopieren für neue Rezepte
+scripts/build.mjs        Generiert dist/ aus recipes/*.md
 scripts/serve.mjs        Statischer Server für die lokale Vorschau
 .github/workflows/deploy.yml   CI/CD nach GitHub Pages
 ```

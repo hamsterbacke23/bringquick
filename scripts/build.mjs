@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Static site generator for the recipe collection.
-// Reads recipes/*.json, writes static HTML (incl. JSON-LD) into dist/.
+// Reads recipes/*.md, writes static HTML (incl. JSON-LD) into dist/.
 // ESM, Node builtins only — no npm dependencies.
 
 import { readdir, readFile, writeFile, mkdir, rm } from "node:fs/promises";
@@ -39,16 +39,121 @@ function jsonLdSafe(value) {
   return JSON.stringify(value, null, 2).replace(/</g, "\\u003c");
 }
 
+// Recipes are plain-text/Markdown so ingredient and step lists can be
+// pasted straight from wherever they were copied — no quoting, no commas.
+// Format:
+//
+//   Title: ...
+//   Description: ...
+//   Servings: 4
+//   Prep: 20
+//   Cook: 20
+//   Category: ...
+//   Cuisine: ...
+//   Image:
+//
+//   ## Zutaten
+//   600 g Schweinenacken, in Streifen
+//   2 Zwiebeln, in Streifen
+//
+//   ## Zubereitung
+//   Fleisch marinieren: ...
+//   Tzatziki vorbereiten: ...
+//
+//   ## Notizen
+//   Freitext.
+//
+// Section headings accept a few common aliases (DE/EN). Leading "-", "*",
+// "•" bullets and "1." / "1)" numbering on list lines are stripped
+// automatically, so pasted lists work whether they came with bullets,
+// numbers, or neither.
+
+const SECTION_ALIASES = {
+  zutaten: "ingredients",
+  ingredients: "ingredients",
+  zubereitung: "instructions",
+  anleitung: "instructions",
+  schritte: "instructions",
+  instructions: "instructions",
+  notizen: "notes",
+  notes: "notes",
+  hinweise: "notes",
+};
+
+function stripListMarker(line) {
+  return line.replace(/^[-*•]\s+/, "").replace(/^\d+[.)]\s+/, "").trim();
+}
+
+function parseRecipeMarkdown(raw, slug) {
+  const lines = raw.replace(/\r\n/g, "\n").split("\n");
+
+  const meta = {};
+  const lists = { ingredients: [], instructions: [] };
+  const notesLines = [];
+  let section = "meta";
+
+  for (const rawLine of lines) {
+    const headingMatch = rawLine.trim().match(/^#{1,3}\s*(.+?)\s*$/);
+    if (headingMatch) {
+      const alias = SECTION_ALIASES[headingMatch[1].toLowerCase()];
+      if (alias) {
+        section = alias;
+        continue;
+      }
+    }
+
+    if (section === "meta") {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const kv = line.match(/^([A-Za-zÄÖÜäöü]+)\s*:\s*(.*)$/);
+      if (kv) meta[kv[1].toLowerCase()] = kv[2].trim();
+      continue;
+    }
+
+    if (section === "notes") {
+      notesLines.push(rawLine.trim());
+      continue;
+    }
+
+    const cleaned = stripListMarker(rawLine.trim());
+    if (cleaned) lists[section].push(cleaned);
+  }
+
+  if (!meta.title) {
+    throw new Error(`Recipe "${slug}.md" is missing a "Title:" line.`);
+  }
+  if (lists.ingredients.length === 0) {
+    throw new Error(`Recipe "${slug}.md" has no ingredients under "## Zutaten".`);
+  }
+  if (lists.instructions.length === 0) {
+    throw new Error(`Recipe "${slug}.md" has no steps under "## Zubereitung".`);
+  }
+
+  return {
+    slug,
+    title: meta.title,
+    description: meta.description || "",
+    servings: meta.servings ? parseInt(meta.servings, 10) : undefined,
+    prepMinutes: meta.prep ? parseInt(meta.prep, 10) : undefined,
+    cookMinutes: meta.cook ? parseInt(meta.cook, 10) : undefined,
+    category: meta.category || undefined,
+    cuisine: meta.cuisine || undefined,
+    image: meta.image || "",
+    ingredients: lists.ingredients,
+    instructions: lists.instructions,
+    notes: notesLines.filter(Boolean).join(" "),
+  };
+}
+
 async function loadRecipes() {
-  const files = (await readdir(RECIPES_DIR)).filter((f) => f.endsWith(".json"));
+  const files = (await readdir(RECIPES_DIR)).filter(
+    (f) => f.endsWith(".md") && !f.startsWith("_")
+  );
   const recipes = [];
   for (const file of files) {
     const raw = await readFile(path.join(RECIPES_DIR, file), "utf8");
-    const data = JSON.parse(raw);
-    if (!data.slug) {
-      throw new Error(`Recipe "${file}" is missing a "slug" field.`);
-    }
-    recipes.push(data);
+    const slug = path.basename(file, ".md");
+    recipes.push(parseRecipeMarkdown(raw, slug));
   }
   recipes.sort((a, b) => a.title.localeCompare(b.title, "de"));
   return recipes;
