@@ -1,0 +1,11 @@
+{
+  "name": "rezepte",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Statische Rezept-Website mit Ein-Tap-Import in die Bring!-App.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && node scripts/serve.mjs"
+  }
+}
