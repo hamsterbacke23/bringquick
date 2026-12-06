@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kindersitz für Lola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday decision for two parents: calm, exact, no hype
+   IDEA a ruled planning sheet: every seat is a lane on Lola's age ruler, the ADAC grade stamped at its start
+   PICTURE lanes from "jetzt" to the age each seat lasts, follow-up seat drawn hatched behind
+   COLOUR stone ground, black ink, brick for our pick, white panels; night #171513
+   TYPE Schibsted Grotesk 800 for titles and grades, 400/500 for text
+   LAYOUT title + verdict across the top, age-ruler lanes full width, controls above; table, details and cost below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#f1ede7);--mut:light-dark(#5c5750,#a8a199);--panel:light-dark(#ffffff,#221f1c);--line:light-dark(#cfcac2,#3a3531);--brick:light-dark(#c8371e,#ff6f52);--soft:light-dark(#f4f1ec,#2b2723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.01em;font-weight:800;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:17px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:24px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.facts div{background:var(--panel);padding:12px 14px}
+.facts b{display:block;font-size:26px;font-weight:800;line-height:1.1;white-space:nowrap}
+.facts span{font-size:13px;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chk{font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:inline-flex;align-items:center;gap:8px;border-color:var(--line)}
+.chk input{width:18px;height:18px;accent-color:var(--brick)}
+button:focus-visible,.chk:focus-within,a:focus-visible,.lane:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.board{background:var(--panel);border:1px solid var(--line)}
+.ruler,.lane{display:grid;grid-template-columns:minmax(150px,240px) 64px minmax(0,1fr);align-items:center}
+.ruler{border-bottom:1px solid var(--ink);font-size:13px;color:var(--mut);height:36px}
+.ticks{position:relative;height:100%}
+.ticks span{position:absolute;bottom:6px;transform:translateX(-50%);white-space:nowrap}
+.ticks span.now{color:var(--brick);font-weight:700}
+.lane{width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:0;min-height:64px;cursor:pointer}
+.lane:hover{background:var(--soft)}
+.lane[aria-expanded=true]{background:var(--soft)}
+.nm{padding:10px 12px 10px 14px;line-height:1.25}
+.nm b{display:block;font-weight:700}
+.nm small{color:var(--mut);font-size:13px}
+.grade{justify-self:center;width:48px;height:48px;display:grid;place-items:center;font:800 18px/1 inherit;font-family:inherit;background:var(--ink);color:var(--bg)}
+.grade.na{background:none;color:var(--mut);border:1.5px dashed var(--mut);font-size:12px;font-weight:500;text-align:center;line-height:1.1}
+.pick .grade{background:var(--brick);color:#fff}
+.track{position:relative;height:100%;min-height:64px;margin-right:16px}
+.grid{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.bar{position:absolute;top:50%;height:22px;transform:translateY(-50%);background:var(--ink)}
+.pick .bar{background:var(--brick)}
+.bar.na{background:repeating-linear-gradient(135deg,var(--mut) 0 4px,transparent 4px 8px);border:1px solid var(--mut)}
+.bar.fwd{height:10px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px)}
+.bar.next{height:10px;background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px);border:1px solid var(--line)}
+.endl{position:absolute;top:calc(50% - 30px);font-size:13px;white-space:nowrap;color:var(--mut)}
+.pickmark{display:inline-block;background:var(--brick);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--mut);padding:12px 14px}
+.legend i{display:inline-block;width:28px;height:10px;vertical-align:middle;margin-right:6px}
+.detail{border-bottom:1px solid var(--line);padding:18px 14px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:20px 32px;background:var(--soft)}
+.detail h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}
+.meter .m{height:8px;background:var(--line)}
+.meter .m i{display:block;height:100%;background:var(--ink)}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+.detail ul{margin:0;padding-left:18px;font-size:14px}
+.detail li{margin-bottom:3px}
+.detail .neg li::marker{content:"– "}
+.detail .pos li::marker{content:"+ "}
+.detail a{color:var(--brick)}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.pick td:first-child{box-shadow:inset 4px 0 0 var(--brick)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px}
+.cost{background:var(--panel);border:1px solid var(--line);padding:18px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.crow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.crow small{grid-column:1/-1;color:var(--mut);font-size:13px}
+.crow .cb{height:10px;grid-column:1/-1;background:var(--line)}
+.crow .cb i{display:block;height:100%;background:var(--ink)}
+.crow.pick .cb i{background:var(--brick)}
+.note{font-size:13px;color:var(--mut)}
+.note a{color:inherit}
+.check li{margin-bottom:6px}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}.detail{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ruler,.lane{grid-template-columns:minmax(0,1fr) 52px}.ruler .ticks,.lane .track{grid-column:1/-1}.ruler>span:first-child,.ruler>span:nth-child(2){display:none}.ruler{height:30px}.lane .track{min-height:44px;margin:0 12px 6px}.grade{width:42px;height:42px;font-size:16px}.facts b{font-size:21px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 6px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:left .35s ease,width .35s ease}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<h1>Für Lola: Cybex Sirona Gi jetzt, mit 4 ein Sitz bis 150 cm</h1>
+<p class="lead">Neun Reboarder im Vergleich mit den Noten aus dem ADAC-Kindersitztest. Jede Zeile zeigt, bis zu welchem Alter Lola im Sitz fahren kann. Zum Aufklappen auf einen Sitz tippen.</p>
+</div>
+<div class="facts" aria-label="Unsere Wahl in Zahlen">
+<div><b>2,2</b><span>ADAC-Note</span></div>
+<div><b>ca. 370 €</b><span>Preis laut ADAC</span></div>
+<div><b>bis ca. 4</b><span>Jahre, 61–105 cm</span></div>
+</div>
+</div>
+
+<div class="ctl">
+<div class="seg" role="group" aria-label="Sortieren">
+<button type="button" data-s="wahl" aria-pressed="true">Unsere Reihenfolge</button>
+<button type="button" data-s="note" aria-pressed="false">Beste Note</button>
+<button type="button" data-s="sich" aria-pressed="false">Sicherheit</button>
+<button type="button" data-s="preis" aria-pressed="false">Preis</button>
+<button type="button" data-s="dauer" aria-pressed="false">Nutzungsdauer</button>
+</div>
+<label class="chk"><input type="checkbox" id="f-test"> nur ADAC-getestete</label>
+<label class="chk"><input type="checkbox" id="f-golf"> für Golf Sportsvan bestätigt</label>
+</div>
+
+<div class="board" id="board">
+<div class="ruler"><span class="nm">Sitz</span><span style="text-align:center">Note</span><div class="ticks" id="ticks"></div></div>
+<div id="lanes"></div>
+<div class="legend">
+<span><i style="background:var(--brick)"></i>unsere Wahl</span>
+<span><i style="background:var(--ink)"></i>rückwärts (ADAC-getestet)</span>
+<span><i style="background:repeating-linear-gradient(135deg,var(--mut) 0 4px,transparent 4px 8px);border:1px solid var(--mut)"></i>nicht getestet</span>
+<span><i style="background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px)"></i>nur noch vorwärts</span>
+<span><i style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px);border:1px solid var(--line)"></i>danach zweiter Sitz bis 150 cm</span>
+</div>
+</div>
+<p class="note" style="margin-top:10px">Das Alter ist geschätzt nach typischer Größe von Mädchen, ausgehend von Lola mit 5 Monaten. ADAC-Note: 1,6–2,5 heißt „gut“, niedriger ist besser. Ergebnisse bis 2024 lassen sich laut ADAC nicht direkt mit denen ab 2025 vergleichen, weil seit 2025 strenger getestet wird. Mit „gut“ bewertete Sitze aus früheren Jahren empfiehlt der ADAC aber weiterhin.</p>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Alle Werte nebeneinander</h2>
+<div class="scroll">
+<table class="stack" id="tbl">
+<thead><tr><th>Sitz</th><th>Note</th><th>Sicherheit</th><th>Bedienung</th><th>Preis</th><th>Größe</th><th>Drehbar</th><th>Golf Sportsvan</th><th>Getestet</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap two">
+<div>
+<h2>Zwei Sitze kosten kaum mehr als einer</h2>
+<p>Ein Sitz von Geburt bis 12 Jahre spart wenig. Keiner der 14 Sitze dieser Art in der ADAC-Datenbank war besser als „befriedigend“ (beste Note 3,0). Der Kunststoff altert außerdem: Für den Sirona Gi gibt Cybex höchstens 8 Jahre Nutzung an. Mit zwei Sitzen hat Lola in jedem Alter einen neuen, passenden Sitz.</p>
+<p>Auch beim MobiFix Pro braucht ihr ab etwa 6 Jahren noch einen zweiten Sitz bis 150 cm.</p>
+<p class="note">Den zweiten Sitz erst mit etwa 4 Jahren kaufen, dann nach dem aktuellen ADAC-Test. Die Beispiele zeigen heutige Testsieger für 100–150 cm (ADAC 2025): Britax Römer Kidfix Pro 1,8 für ca. 220 €, Joie i-Trillo FX 2,3 für ca. 100 €.</p>
+</div>
+<div class="cost" id="cost" aria-label="Kostenvergleich bis 12 Jahre"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap two">
+<div>
+<h2>Bevor ihr bestellt</h2>
+<ul class="check">
+<li>Im Namen muss genau <b>„Sirona Gi i-Size“</b> stehen. „Comfort“ oder „Plus“ ist nur der Bezug, Plus ist etwas luftiger.</li>
+<li>Nur bei seriösen Händlern mit kostenloser Rücksendung kaufen. Der ADAC hat drei Sitze von Online-Plattformen außerhalb Europas getestet, und keiner hat den Test bestanden.</li>
+<li>Auf dem Sitz klebt ein orangefarbenes Prüfetikett mit „R129“.</li>
+</ul>
+</div>
+<div>
+<h2>Wenn er da ist</h2>
+<ul class="check">
+<li>Die alte Maxi-Cosi-Station ausbauen. Der Sirona Gi hat eigene Isofix-Arme und einen eigenen Stützfuß.</li>
+<li>Hinten außen einbauen (Platz 2 oder 4 laut Cybex), am besten hinter dem Beifahrer.</li>
+<li>Prüfen, dass die Anzeigen an beiden Isofix-Armen und am Stützfuß grün sind.</li>
+<li>Umsteigen, wenn Lolas Kopf den Rand der Babyschale erreicht, nicht früher.</li>
+</ul>
+</div>
+</div>
+<div class="wrap">
+<p class="note" style="margin-top:18px">Quellen: <a href="https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/">ADAC-Kindersitztest</a> (Noten, Größen und Preise zum Testzeitpunkt, heute können die Preise anders sein), <a href="https://car-compatibility-ui.goodbabyprod.com/de_de/cs-go-sirona-gi-i-size">Cybex-Fahrzeugprüfung</a> für den Golf Sportsvan 2014–2020, Hersteller- und Händlerangaben für die beiden nicht getesteten Sitze. Stand: Dezember 2026.</p>
+</div>
+</section>
+
+<script>
+{
+const MAX=12, NOW=0.4;
+const S=[
+{id:"gi",n:"Cybex Sirona Gi i-Size",sub:"Comfort oder Plus",note:2.2,sich:2.1,bed:2.3,erg:2.0,preis:370,cm:"61–105 cm",bis:4.2,fwd:0,dreh:true,golf:"ja",test:"Mai 2024",kg:"12,7 kg",pick:true,
+ pos:["Geringes Verletzungsrisiko beim Front- und Seitencrash","Steht stabil im Fahrzeug","Sitzeinbau einfach","Geringer Platzbedarf, passt gut in einen kompakten Van"],
+ neg:["Anschnallen des Kindes etwas aufwändiger","Sehr hohes Gewicht (12,7 kg)","Bezug etwas aufwändig abzunehmen"],url:"https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/marken/cybex/cybex-sirona-gi-i-size-id-848/"},
+{id:"sw",n:"Britax Römer Swingfix M Plus",sub:"nur rückwärts",note:2.1,sich:1.8,bed:2.4,erg:2.1,preis:330,cm:"61–105 cm",bis:4.2,fwd:0,dreh:true,golf:"nicht geprüft",test:"Okt. 2023",kg:"12,2 kg",
+ pos:["Sehr geringes Verletzungsrisiko beim Frontcrash","Anschnallen des Kindes einfach","Bezug leicht abzunehmen"],
+ neg:["Steht nicht besonders stabil im Fahrzeug","Sitzeinbau etwas aufwändiger","Dünne Polsterung, erhöhter Platzbedarf"],url:"https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/marken/britax-roemer/britax-roemer-swingfix-m-plus-id-818/"},
+{id:"js",n:"Joie i-Spin 360 E",sub:"beste Sicherheitsnote",note:2.0,sich:1.5,bed:2.6,erg:2.1,preis:270,cm:"61–105 cm",bis:4.2,fwd:0,dreh:true,golf:"nicht geprüft",test:"Okt. 2023",kg:"13,2 kg",
+ pos:["Sehr geringes Verletzungsrisiko beim Seitencrash","Steht stabil im Fahrzeug","Günstig"],
+ neg:["Sitzeinbau und Anschnallen etwas aufwändiger","Sehr hohes Gewicht (13,2 kg)","Bei Amazon nur 3,9 Sterne"],url:"https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/"},
+{id:"gr",n:"Graco Turn2Me DLX i-Size",sub:"am günstigsten",note:2.4,sich:2.1,bed:2.8,erg:2.3,preis:149,cm:"40–105 cm",bis:4.2,fwd:0,dreh:true,golf:"nicht geprüft",test:"Mai 2025",kg:"11,3 kg",
+ pos:["Neues, strengeres Testverfahren","Sehr geringes Verletzungsrisiko beim Seitencrash","Sitzeinbau einfach"],
+ neg:["Durchschnittliches Verletzungsrisiko beim Frontcrash","Großer Platzbedarf","Leicht erhöhte Gefahr der Fehlbedienung"],url:"https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/"},
+{id:"pe",n:"Maxi-Cosi Pearl 360 Pro",sub:"+ FamilyFix 360 Pro",note:2.1,sich:1.9,bed:2.4,erg:2.0,preis:670,cm:"61–105 cm",bis:4.2,fwd:0,dreh:true,golf:"nicht geprüft",test:"Okt. 2023",kg:"7,1 + 8,6 kg",
+ pos:["Steht stabil, Einbau und Anschnallen einfach","Seitlicher Auszug erleichtert das Anschnallen","Station passt später auch für eine Babyschale"],
+ neg:["Teuer im Set","Bezug schwierig abzunehmen","Erhöhter Platzbedarf"],url:"https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/marken/maxi-cosi/maxi-cosi-pearl-360-pro-plus-familyfix-360-pro-id-837/"},
+{id:"to",n:"Recaro Toron 1",sub:"bester Kleinkindsitz Herbst 2026",note:2.3,sich:2.1,bed:2.3,erg:2.5,preis:550,cm:"40–105 cm",bis:4.2,fwd:0,dreh:true,golf:"nicht geprüft",test:"Okt. 2026",kg:"12,0 kg",
+ pos:["Neues, strengeres Testverfahren","Sehr geringes Verletzungsrisiko beim Seitencrash","Sitzeinbau einfach"],
+ neg:["Durchschnittliches Verletzungsrisiko beim Frontcrash","Leicht erhöhte Schadstoffbelastung (2,6)","Teuer"],url:"https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitz-vergleichstest-herbst-2026/"},
+{id:"mo",n:"Maxi-Cosi MobiFix Pro",sub:"hält am längsten rückwärts",note:2.5,sich:2.0,bed:2.7,erg:3.1,preis:550,cm:"61–125 cm",bis:6,fwd:0,dreh:false,golf:"nicht geprüft",test:"Okt. 2026",kg:"11,5 kg",
+ pos:["Rückwärts bis etwa 6 Jahre","Sehr geringes Verletzungsrisiko beim Frontcrash","Neues, strengeres Testverfahren"],
+ neg:["Nicht drehbar","Erhöhter Platzbedarf, große Kinder haben wenig Beinfreiheit","Durchschnittliches Verletzungsrisiko beim Seitencrash"],url:"https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitz-vergleichstest-herbst-2026/"},
+{id:"df",n:"Britax Römer Dualfix Pro M",sub:"Diamond-Linie",note:null,preis:420,cm:"61–105 cm",bis:4.2,fwd:0,dreh:true,golf:"nicht geprüft",test:"–",kg:"–",
+ pos:["Drehbar","Vorgänger Dualfix M i-Size hatte 2018 die Note 2,1"],
+ neg:["Vom ADAC nicht getestet","Teurer als Sirona Gi und Swingfix","Der Dualfix 5Z bekam im Mai 2026 nur 3,2"],url:"https://www.testberichte.de/p/britax-roemer-tests/dualfix-pro-m-testbericht.html"},
+{id:"xl",n:"Maxi-Cosi Pearl XL Slide Pro",sub:"ein Sitz bis 150 cm",note:null,preis:450,cm:"40–150 cm",bis:4.2,fwd:12,dreh:false,golf:"nicht geprüft",test:"–",kg:"8,2 kg",
+ pos:["Ein Sitz bis etwa 12 Jahre","Ausziehbar (SlideTech)"],
+ neg:["Vom ADAC nicht getestet","Rückwärts nur bis 105 cm","Ob die Station dabei ist, ist unklar","Sitze für alle Altersstufen erreichen beim ADAC höchstens „befriedigend“"],url:"https://www.maxi-cosi.de/kindersitze/pearl-xl-slide-pro"}
+];
+const order=S.map(s=>s.id);
+let sort="wahl",open=null;
+const lanes=document.getElementById("lanes"),ticks=document.getElementById("ticks"),tb=document.querySelector("#tbl tbody");
+const fT=document.getElementById("f-test"),fG=document.getElementById("f-golf");
+const x=v=>(v/MAX*100).toFixed(2)+"%";
+const fmt=v=>v==null?"–":v.toFixed(1).replace(".",",");
+const eur=v=>"ca. "+v+" €";
+ticks.innerHTML=[0,2,4,6,8,10,12].map(a=>`<span style="left:${x(a)}">${a===0?"":a+" J."}</span>`).join("")+`<span class="now" style="left:${x(NOW)}">jetzt</span>`;
+function list(){
+ let r=S.filter(s=>(!fT.checked||s.note!=null)&&(!fG.checked||s.golf==="ja"));
+ const k={note:s=>s.note??9,sich:s=>s.sich??9,preis:s=>s.preis,dauer:s=>-(s.fwd||s.bis),wahl:s=>order.indexOf(s.id)}[sort];
+ return r.slice().sort((a,b)=>k(a)-k(b)||order.indexOf(a.id)-order.indexOf(b.id));
+}
+function meter(l,v){return `<div class="meter"><span>${l}</span><span class="m"><i style="width:${Math.max(6,(5.5-v)/4.9*100)}%"></i></span><b>${fmt(v)}</b></div>`}
+function detail(s){
+ const m=s.note==null?`<p>Für diesen Sitz gibt es keine ADAC-Noten.</p>`:meter("Gesamt",s.note)+meter("Sicherheit",s.sich)+meter("Bedienung",s.bed)+meter("Ergonomie",s.erg);
+ return `<div class="detail" id="d-${s.id}"><div><h3>ADAC-Teilnoten</h3>${m}<p class="note" style="margin-top:8px">Gewicht ${s.kg} · getestet ${s.test}</p></div><div><h3>Stärken</h3><ul class="pos">${s.pos.map(t=>`<li>${t}</li>`).join("")}</ul></div><div><h3>Schwächen</h3><ul class="neg">${s.neg.map(t=>`<li>${t}</li>`).join("")}</ul><p style="margin-top:10px;font-size:14px"><a href="${s.url}">Quelle ansehen</a></p></div></div>`;
+}
+function render(){
+ const r=list();
+ if(!r.length){lanes.innerHTML=`<p style="padding:20px 14px">Kein Sitz passt zu diesen Filtern.</p>`;tb.innerHTML="";return}
+ lanes.innerHTML=r.map(s=>{
+  const end=s.bis,na=s.note==null;
+  const bars=`<span class="bar ${na?"na":""}" style="left:${x(NOW)};width:${x(end-NOW)}"></span>`+
+   (s.fwd?`<span class="bar fwd" style="left:${x(end)};width:${x(s.fwd-end)}"></span><span class="endl" style="right:0">bis ca. 12 J., ab 4 vorwärts</span>`:
+   `<span class="bar next" style="left:${x(end)};width:${x(MAX-end)}"></span><span class="endl" style="left:${x(NOW)}">bis ca. ${String(Math.floor(end))} J. · ${s.cm}</span>`);
+  return `<button type="button" class="lane ${s.pick?"pick":""}" aria-expanded="${open===s.id}" aria-controls="d-${s.id}" data-id="${s.id}">
+  <span class="nm"><b>${s.n}</b><small>${s.sub} · ${eur(s.preis)}</small>${s.pick?`<br><span class="pickmark">unsere Wahl</span>`:""}</span>
+  <span class="grade ${na?"na":""}">${na?"nicht<br>getestet":fmt(s.note)}</span>
+  <span class="track">${[2,4,6,8,10].map(a=>`<span class="grid" style="left:${x(a)}"></span>`).join("")}${bars}</span></button>`+(open===s.id?detail(s):"");
+ }).join("");
+ tb.innerHTML=r.map(s=>`<tr class="${s.pick?"pick":""}"><td data-l="Sitz"><b>${s.n}</b></td><td class="n" data-l="Note">${fmt(s.note)}</td><td class="n" data-l="Sicherheit">${fmt(s.sich)}</td><td class="n" data-l="Bedienung">${fmt(s.bed)}</td><td class="n" data-l="Preis">${eur(s.preis)}</td><td class="n" data-l="Größe">${s.cm}</td><td data-l="Drehbar">${s.dreh?"ja":"nein"}</td><td data-l="Golf Sportsvan">${s.golf}</td><td class="n" data-l="Getestet">${s.test}</td></tr>`).join("");
+}
+lanes.addEventListener("click",e=>{const b=e.target.closest(".lane");if(!b)return;open=open===b.dataset.id?null:b.dataset.id;render()});
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{sort=b.dataset.s;document.querySelectorAll(".seg button").forEach(o=>o.setAttribute("aria-pressed",o===b));render()}));
+[fT,fG].forEach(c=>c.addEventListener("change",render));
+const C=[
+ {t:"Sirona Gi + später Joie i-Trillo FX",v:470,s:"Beide Sitze ADAC „gut“ (2,2 und 2,3)",pick:true},
+ {t:"Sirona Gi + später Kidfix Pro",v:590,s:"Beide Sitze ADAC „gut“ (2,2 und 1,8)",pick:true},
+ {t:"Pearl XL Slide Pro allein",v:450,s:"Ein Sitz, vom ADAC nicht getestet"},
+ {t:"MobiFix Pro + später Kidfix Pro",v:770,s:"Zweiter Sitz ab etwa 6 Jahren"}
+];
+const mx=Math.max(...C.map(c=>c.v));
+document.getElementById("cost").innerHTML=`<h3 style="margin:0 0 4px;font-size:15px">Kosten bis 12 Jahre, ungefähr</h3>`+C.map(c=>`<div class="crow ${c.pick?"pick":""}"><span>${c.t}</span><b>${eur(c.v)}</b><span class="cb"><i style="width:${c.v/mx*100}%"></i></span><small>${c.s}</small></div>`).join("");
+render();
+}
+</script>
+</body>
+</html>
